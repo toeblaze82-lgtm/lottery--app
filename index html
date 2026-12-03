@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>မဲစာရင်းမှတ်တမ်း</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&display=swap');
+
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans Myanmar', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 80px;
+        }
+
+        /* Header */
+        .header {
+            background-color: var(--primary);
+            color: white;
+            padding: 15px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .btn-reset {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        /* Tabs Navigation */
+        .tabs {
+            display: flex;
+            background: white;
+            position: sticky;
+            top: 54px;
+            z-index: 99;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px 5px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background-color: #eff6ff;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            padding: 15px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Cards & Forms */
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--primary);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .form-group {
+            flex: 1;
+            margin-bottom: 12px;
+        }
+
+        .form-row .form-group {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--muted);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: #f8fafc;
+            outline: none;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--primary-light);
+            background: #ffffff;
+        }
+
+        .hint {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* Live Preview Box in Tab 1 */
+        .live-calc {
+            background: #eff6ff;
+            border: 1px dashed var(--primary-light);
+            padding: 12px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .live-calc span {
+            font-size: 13px;
+            color: var(--primary);
+        }
+
+        .live-calc strong {
+            font-size: 16px;
+            color: var(--primary);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary:active {
+            opacity: 0.9;
+        }
+
+        .btn-del {
+            background: #fee2e2;
+            color: var(--danger);
+            border: none;
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        /* Tables */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 10px 8px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--muted);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        /* Summary Box (Tab 2) */
+        .summary-box {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 10px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+        }
+
+        .summary-row:first-child {
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 10px;
+            margin-bottom: 6px;
+        }
+
+        .summary-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .summary-value {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 6px;
+            background: #e0e7ff;
+            color: var(--primary);
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 25px 10px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <h1>📒 မဲစာရင်းမှတ်တမ်း</h1>
+        <button class="btn-reset" onclick="clearAllData()">စာရင်းအသစ်စရန်</button>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('tab1', this)">၁။ စာရင်းသွင်းရန်</button>
+        <button class="tab-btn" onclick="switchTab('tab2', this)">၂။ စုစုပေါင်းစာရင်း</button>
+        <button class="tab-btn" onclick="switchTab('tab3', this)">၃။ မဲပေါက်စာရင်း</button>
+    </div>
+
+    <!-- ==================== TAB 1 ==================== -->
+    <div id="tab1" class="tab-content active">
+        <div class="card">
+            <div class="card-title">မဲစာရင်းအသစ်ထည့်ရန်</div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>ရက်စွဲ</label>
+                    <input type="date" id="t1_date">
+                </div>
+                <div class="form-group">
+                    <label>အမှတ်စဉ်</label>
+                    <input type="text" id="t1_serial" placeholder="ဥပမာ - 001">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>အမည်</label>
+                <input type="text" id="t1_name" placeholder="ထိုးသူအမည် ရိုက်ထည့်ပါ">
+            </div>
+
+            <div class="form-group">
+                <label>မဲနံပါတ်များ (ကော်မာ သို့မဟုတ် Space ခြားပြီး အများကြီးထည့်နိုင်သည်)</label>
+                <textarea id="t1_numbers" rows="2" placeholder="ဥပမာ - 12, 45, 78, 90" oninput="calculateLiveT1()"></textarea>
+                <div class="hint">နံပါတ်တစ်ခုချင်းစီကို Space သို့မဟုတ် (,) ခြားရိုက်ပါ။</div>
+            </div>
+
+            <div class="form-group">
+                <label>မဲကြေးနှုန်း (တစ်ကွက်နှုန်း)</label>
+                <input type="number" id="t1_rate" placeholder="ဥပမာ - 500" oninput="calculateLiveT1()">
+            </div>
+
+            <!-- Auto Sum Preview -->
+            <div class="live-calc">
+                <span>စုစုပေါင်း (<b id="preview_count">0</b> ကွက်)</span>
+                <strong><span id="preview_total">0</span> ကျပ်</strong>
+            </div>
+
+            <button class="btn-primary" onclick="addEntryT1()">စာရင်းသွင်းမည်</button>
+        </div>
+
+        <!-- Tab 1 List -->
+        <div class="card">
+            <div class="card-title">သွင်းပြီးသားစာရင်းများ</div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>စဉ် / ရက်စွဲ</th>
+                            <th>အမည် / မဲနံပါတ်</th>
+                            <th class="text-right">နှုန်း × ကွက်</th>
+                            <th class="text-right">စုစုပေါင်း</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="t1_list">
+                        <!-- Dynamic Content -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TAB 2 ==================== -->
+    <div id="tab2" class="tab-content">
+        <div class="card">
+            <div class="card-title">တစ်ဦးချင်း / အမှတ်စဉ်အလိုက် စုစုပေါင်း</div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>အမှတ်စဉ်</th>
+                            <th>အမည်</th>
+                            <th class="text-center">အရေအတွက်</th>
+                            <th class="text-right">စုစုပေါင်းငွေ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="t2_list">
+                        <!-- Dynamic Content -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Grand Total & 10% Commission -->
+        <div class="summary-box">
+            <div class="summary-row">
+                <span class="summary-label">တစ်ရက်ရောင်းရငွေ (Total)</span>
+                <span class="summary-value"><span id="t2_grand_total">0</span> ကျပ်</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-label">ကော်မရှင် (၁၀% Commission)</span>
+                <span class="summary-value" style="color: #fde047;"><span id="t2_commission">0</span> ကျပ်</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TAB 3 ==================== -->
+    <div id="tab3" class="tab-content">
+        <div class="card">
+            <div class="card-title">မဲပေါက်သူစာရင်း တွက်ချက်/မှတ်တမ်းတင်ရန်</div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>အမှတ်စဉ်</label>
+                    <input type="text" id="t3_serial" placeholder="ဥပမာ - 001" oninput="autoFillWinnerName()">
+                </div>
+                <div class="form-group">
+                    <label>မဲပေါက်သူအမည်</label>
+                    <input type="text" id="t3_name" placeholder="အမည်">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>မဲပေါက်သည့်နှုန်း (ထိုးကြေး)</label>
+                    <input type="number" id="t3_rate" placeholder="ဥပမာ - 500" oninput="calculateLiveT3()">
+                </div>
+                <div class="form-group">
+                    <label>အဆ (ဥပမာ - 80 ဆ)</label>
+                    <input type="number" id="t3_multiplier" value="80" oninput="calculateLiveT3()">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>ဆုကြေးငွေ (Auto တွက်ပေးသည် / ပြင်နိုင်သည်)</label>
+                <input type="number" id="t3_prize" placeholder="0" style="font-weight: bold; color: var(--success);">
+            </div>
+
+            <button class="btn-primary" style="background-color: var(--success);" onclick="addWinnerT3()">မဲပေါက်စာရင်းသွင်းမည်</button>
+        </div>
+
+        <div class="card">
+            <div class="card-title">မဲပေါက်သူများ စာရင်း</div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>အမှတ်စဉ်</th>
+                            <th>မဲပေါက်သူအမည်</th>
+                            <th class="text-right">ပေါက်နှုန်း</th>
+                            <th class="text-right">ဆုကြေးငွေ</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="t3_list">
+                        <!-- Dynamic Content -->
+                    </tbody>
+                </table>
+            </div>
+            <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-weight: bold;">
+                <span>စုစုပေါင်း လျော်ကြေးငွေ:</span>
+                <span style="color: var(--danger);"><span id="t3_total_prize">0</span> ကျပ်</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage Arrays
+        let entries = JSON.parse(localStorage.getItem('lottery_entries')) || [];
+        let winners = JSON.parse(localStorage.getItem('lottery_winners')) || [];
+
+        // Initialize App
+        window.onload = function() {
+            // Set Today's Date
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('t1_date').value = today;
+            autoGenerateSerial();
+            renderAll();
+        };
+
+        // Tab Switching Logic
+        function switchTab(tabId, btnElement) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            btnElement.classList.add('active');
+            renderAll();
+        }
+
+        // Format Number with Commas
+        function formatNum(num) {
+            return Number(num).toLocaleString('en-US');
+        }
+
+        // Parse Lottery Numbers String into Array
+        function parseNumbers(str) {
+            if (!str.trim()) return [];
+            // Split by comma, space, newline, dash, or slash
+            return str.split(/[\s,.\-\/]+/).filter(item => item.trim() !== '');
+        }
+
+        // Auto-suggest next serial number
+        function autoGenerateSerial() {
+            const nextNum = entries.length + 1;
+            document.getElementById('t1_serial').value = String(nextNum).padStart(3, '0');
+        }
+
+        // ==================== TAB 1 LOGIC ====================
+        function calculateLiveT1() {
+            const numStr = document.getElementById('t1_numbers').value;
+            const rate = parseFloat(document.getElementById('t1_rate').value) || 0;
+            const nums = parseNumbers(numStr);
+            
+            const count = nums.length;
+            const total = count * rate;
+
+            document.getElementById('preview_count').innerText = count;
+            document.getElementById('preview_total').innerText = formatNum(total);
+        }
+
+        function addEntryT1() {
+            const date = document.getElementById('t1_date').value;
+            const serial = document.getElementById('t1_serial').value.trim();
+            const name = document.getElementById('t1_name').value.trim();
+            const numStr = document.getElementById('t1_numbers').value;
+            const rate = parseFloat(document.getElementById('t1_rate').value) || 0;
+
+            const nums = parseNumbers(numStr);
+
+            if (!serial || !name || nums.length === 0 || rate <= 0) {
+                alert("ကျေးဇူးပြု၍ အမှတ်စဉ်၊ အမည်၊ မဲနံပါတ် နှင့် မဲကြေးနှုန်း ပြည့်စုံစွာ ဖြည့်ပါ။");
+                return;
+            }
+
+            const total = nums.length * rate;
+
+            const newEntry = {
+                id: Date.now(),
+                date: date,
+                serial: serial,
+                name: name,
+                numbers: nums,
+                count: nums.length,
+                rate: rate,
+                total: total
+            };
+
+            entries.unshift(newEntry); // Add to top
+            saveData();
+
+            // Clear Inputs (keep date and rate for faster entry)
+            document.getElementById('t1_name').value = '';
+            document.getElementById('t1_numbers').value = '';
+            document.getElementById('preview_count').innerText = '0';
+            document.getElementById('preview_total').innerText = '0';
+            autoGenerateSerial();
+
+            renderAll();
+        }
+
+        function deleteEntryT1(id) {
+            if (confirm("ဤစာရင်းကို ဖျက်မှာ သေချာပါသလား?")) {
+                entries = entries.filter(item => item.id !== id);
+                saveData();
+                renderAll();
+            }
+        }
+
+        // ==================== TAB 3 LOGIC ====================
+        // Auto-fill winner name if serial exists in Tab 1
+        function autoFillWinnerName() {
+            const serial = document.getElementById('t3_serial').value.trim();
+            const found = entries.find(e => e.serial === serial);
+            if (found) {
+                document.getElementById('t3_name').value = found.name;
+            }
+        }
+
+        function calculateLiveT3() {
+            const rate = parseFloat(document.getElementById('t3_rate').value) || 0;
+            const mult = parseFloat(document.getElementById('t3_multiplier').value) || 0;
+            document.getElementById('t3_prize').value = rate * mult;
+        }
+
+        function addWinnerT3() {
+            const serial = document.getElementById('t3_serial').value.trim();
+            const name = document.getElementById('t3_name').value.trim();
+            const rate = parseFloat(document.getElementById('t3_rate').value) || 0;
+            const prize = parseFloat(document.getElementById('t3_prize').value) || 0;
+
+            if (!serial || !name || rate <= 0 || prize <= 0) {
+                alert("အချက်အလက်များ ပြည့်စုံစွာ ဖြည့်သွင်းပါ။");
+                return;
+            }
+
+            const newWinner = {
+                id: Date.now(),
+                serial: serial,
+                name: name,
+                rate: rate,
+                prize: prize
+            };
+
+            winners.unshift(newWinner);
+            saveData();
+
+            document.getElementById('t3_serial').value = '';
+            document.getElementById('t3_name').value = '';
+            document.getElementById('t3_rate').value = '';
+            document.getElementById('t3_prize').value = '';
+
+            renderAll();
+        }
+
+        function deleteWinnerT3(id) {
+            if (confirm("ဖျက်မှာ သေချာပါသလား?")) {
+                winners = winners.filter(item => item.id !== id);
+                saveData();
+                renderAll();
+            }
+        }
+
+        // ==================== RENDER ALL TABS ====================
+        function renderAll() {
+            renderTab1();
+            renderTab2();
+            renderTab3();
+        }
+
+        function renderTab1() {
+            const tbody = document.getElementById('t1_list');
+            if (entries.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">စာရင်းမရှိသေးပါ</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = entries.map(item => `
+                <tr>
+                    <td>
+                        <span class="badge">${item.serial}</span><br>
+                        <small style="color:var(--muted); font-size:11px;">${item.date}</small>
+                    </td>
+                    <td>
+                        <strong>${item.name}</strong><br>
+                        <small style="color:var(--primary);">${item.numbers.join(', ')}</small>
+                    </td>
+                    <td class="text-right">
+                        ${formatNum(item.rate)} × ${item.count}
+                    </td>
+                    <td class="text-right">
+                        <strong>${formatNum(item.total)}</strong>
+                    </td>
+                    <td class="text-right">
+                        <button class="btn-del" onclick="deleteEntryT1(${item.id})">ဖျက်</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderTab2() {
+            const tbody = document.getElementById('t2_list');
+            
+            if (entries.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-state">စာရင်းမရှိသေးပါ</td></tr>';
+                document.getElementById('t2_grand_total').innerText = '0';
+                document.getElementById('t2_commission').innerText = '0';
+                return;
+            }
+
+            // Group by Serial + Name (in case same person enters multiple times under same serial)
+            const grouped = {};
+            let grandTotal = 0;
+
+            entries.forEach(item => {
+                grandTotal += item.total;
+                const key = item.serial + '_' + item.name;
+                if (!grouped[key]) {
+                    grouped[key] = {
+                        serial: item.serial,
+                        name: item.name,
+                        count: 0,
+                        total: 0
+                    };
+                }
+                grouped[key].count += item.count;
+                grouped[key].total += item.total;
+            });
+
+            // Sort by Serial ascending
+            const sortedList = Object.values(grouped).sort((a, b) => a.serial.localeCompare(b.serial, undefined, {numeric: true}));
+
+            tbody.innerHTML = sortedList.map(item => `
+                <tr>
+                    <td><span class="badge">${item.serial}</span></td>
+                    <td><strong>${item.name}</strong></td>
+                    <td class="text-center">${item.count} ကွက်</td>
+                    <td class="text-right"><strong>${formatNum(item.total)}</strong></td>
+                </tr>
+            `).join('');
+
+            // Calculate 10% Commission
+            const commission = grandTotal * 0.10;
+
+            document.getElementById('t2_grand_total').innerText = formatNum(grandTotal);
+            document.getElementById('t2_commission').innerText = formatNum(commission);
+        }
+
+        function renderTab3() {
+            const tbody = document.getElementById('t3_list');
+            let totalPrize = 0;
+
+            if (winners.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">မဲပေါက်သူစာရင်း မရှိသေးပါ</td></tr>';
+                document.getElementById('t3_total_prize').innerText = '0';
+                return;
+            }
+
+            tbody.innerHTML = winners.map(w => {
+                totalPrize += w.prize;
+                return `
+                    <tr>
+                        <td><span class="badge">${w.serial}</span></td>
+                        <td><strong>${w.name}</strong></td>
+                        <td class="text-right">${formatNum(w.rate)}</td>
+                        <td class="text-right" style="color:var(--success); font-weight:bold;">${formatNum(w.prize)}</td>
+                        <td class="text-right">
+                            <button class="btn-del" onclick="deleteWinnerT3(${w.id})">ဖျက်</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('t3_total_prize').innerText = formatNum(totalPrize);
+        }
+
+        // Save to LocalStorage
+        function saveData() {
+            localStorage.setItem('lottery_entries', JSON.stringify(entries));
+            localStorage.setItem('lottery_winners', JSON.stringify(winners));
+        }
+
+        // Clear All Data for New Day
+        function clearAllData() {
+            if (confirm("စာရင်းအဟောင်းများ အားလုံးကို ဖျက်ပြီး နေ့သစ်စတင်မှာ သေချာပါသလား?")) {
+                entries = [];
+                winners = [];
+                saveData();
+                autoGenerateSerial();
+                renderAll();
+            }
+        }
+    </script>
+</body>
+</html>
