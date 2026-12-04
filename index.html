@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>မဲစာရင်းမှတ်တမ်း (User App)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&display=swap');
+
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans Myanmar', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 85px;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 16px;
+            padding: 22px 18px;
+            width: 100%;
+            max-width: 430px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+        }
+
+        .login-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+            text-align: center;
+            margin-bottom: 4px;
+        }
+
+        .login-sub {
+            font-size: 12px;
+            color: var(--muted);
+            text-align: center;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .login-alert {
+            background: #fee2e2;
+            border: 1px solid #ef4444;
+            color: #991b1b;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: none;
+            line-height: 1.45;
+        }
+
+        .app-shell {
+            display: none;
+        }
+
+        .header {
+            background-color: var(--primary);
+            color: white;
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            gap: 6px;
+        }
+
+        .header h1 { font-size: 15px; font-weight: 700; }
+        .header-actions { display: flex; gap: 6px; }
+
+        .btn-export {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-reset {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 5px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .user-bar {
+            background: #eff6ff;
+            border-bottom: 1px solid #bfdbfe;
+            padding: 8px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .perm-pill {
+            display: inline-block;
+            padding: 1px 6px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 700;
+            margin-left: 4px;
+        }
+
+        .perm-active {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .perm-blocked {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .tabs {
+            display: flex;
+            background: white;
+            position: sticky;
+            top: 48px;
+            z-index: 99;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px 2px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--muted);
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            line-height: 1.35;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background-color: #eff6ff;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 14px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .tab-content.active { display: block; }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 14px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--primary);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .form-row { display: flex; gap: 10px; margin-bottom: 12px; }
+        .form-group { flex: 1; margin-bottom: 12px; }
+        .form-row .form-group { margin-bottom: 0; }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--muted);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: #f8fafc;
+            outline: none;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--primary-light);
+            background: #ffffff;
+        }
+
+        .pill-group { display: flex; gap: 8px; }
+        .pill-btn {
+            flex: 1;
+            padding: 9px 8px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--text);
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .pill-btn.active-session { background: #dbeafe; border-color: var(--primary-light); color: var(--primary); }
+        .pill-btn.active-cash { background: #d1fae5; border-color: var(--success); color: #065f46; }
+        .pill-btn.active-credit { background: #fef3c7; border-color: var(--warning); color: #92400e; }
+
+        .hint { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+
+        .live-calc {
+            background: #eff6ff;
+            border: 1px dashed var(--primary-light);
+            padding: 12px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .live-calc span { font-size: 13px; color: var(--primary); }
+        .live-calc strong { font-size: 16px; color: var(--primary); }
+
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-del { background: #fee2e2; color: var(--danger); border: none; padding: 4px 8px; border-radius: 5px; font-size: 11px; cursor: pointer; }
+        .btn-pay { background: #10b981; color: white; border: none; padding: 5px 9px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; }
+
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        th, td { padding: 9px 6px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+        th { background-color: #f8fafc; color: var(--muted); font-weight: 600; white-space: nowrap; }
+
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 7px;
+            background: #e0e7ff;
+            color: var(--primary);
+            border-radius: 5px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .badge-click { background: #dbeafe; border: 1px solid #93c5fd; }
+
+        .tag-am { display: inline-block; background: #e0f2fe; color: #0369a1; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; margin-left: 3px; }
+        .tag-pm { display: inline-block; background: #fae8ff; color: #86198f; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; margin-left: 3px; }
+        .tag-cash { display: inline-block; background: #dcfce7; color: #15803d; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; margin-left: 3px; }
+        .tag-credit { display: inline-block; background: #fef3c7; color: #b45309; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; margin-left: 3px; }
+
+        .num-chip { display: inline-block; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 5px; padding: 2px 6px; margin: 2px; font-size: 12px; }
+
+        .t1-nums-drawer {
+            margin-top: 6px;
+            padding: 6px 8px;
+            background: #f8fafc;
+            border: 1px dashed #93c5fd;
+            border-radius: 6px;
+            color: var(--primary);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .detail-box { background: #f8fafc; border: 1px solid var(--primary-light); border-radius: 10px; padding: 12px; margin-top: 12px; display: none; }
+        .summary-box { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: white; border-radius: 12px; padding: 16px; margin-top: 10px; }
+        .summary-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; }
+        .summary-row:first-child { border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 10px; margin-bottom: 6px; }
+        .summary-label { font-size: 14px; opacity: 0.9; }
+        .summary-value { font-size: 18px; font-weight: 700; }
+        .winner-match-card { background: #ecfdf5; border: 1px solid #10b981; border-radius: 8px; padding: 10px; margin-top: 8px; }
+        .pay-panel { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 12px; margin-top: 12px; display: none; }
+
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 200; display: none; align-items: center; justify-content: center; padding: 16px; }
+        .modal-box { background: white; border-radius: 14px; padding: 18px; width: 100%; max-width: 480px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); }
+
+        .blocked-banner {
+            background: #fee2e2;
+            border: 1px solid #ef4444;
+            color: #991b1b;
+            padding: 12px;
+            margin: 12px 14px 0;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            display: none;
+            line-height: 1.5;
+        }
+
+        .empty-state { text-align: center; padding: 25px 10px; color: var(--muted); font-size: 13px; }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== LOGIN & AUTH CODE SCREEN ==================== -->
+    <div id="login_screen" class="login-screen">
+        <div class="login-card">
+            <div class="login-title">🔐 မဲစာရင်း User Login</div>
+            <div class="login-sub">
+                ပထမဆုံးအကြိမ် ဝင်ရောက်လျှင် Admin ထုတ်ပေးသော <b>AUTH-...</b> Code ထည့်သွင်းပါ။<br>
+                မှတ်ပုံတင်ပြီးသား အကောင့်အတွက် <b>Username / Password</b> ဖြင့် ဝင်နိုင်ပါသည်။
+            </div>
+
+            <div id="login_alert_box" class="login-alert"></div>
+
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="login_username" placeholder="ဥပမာ - user01">
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="login_password" placeholder="Password ရိုက်ထည့်ပါ">
+            </div>
+
+            <button class="btn-primary" onclick="loginWithCredentials()">🔓 Username / Password ဖြင့် ဝင်မည်</button>
+
+            <hr style="margin: 16px 0; border: none; border-top: 1px solid var(--border);">
+
+            <div class="form-group" style="margin-bottom:8px;">
+                <label>Admin ထုတ်ပေးသော Login / Permission Code (<code>AUTH-...</code>)</label>
+                <textarea id="login_auth_code" rows="2" placeholder="AUTH-... Code ကို ဒီမှာ Paste ထည့်ပါ..." style="font-size:11.5px; font-family:monospace;"></textarea>
+            </div>
+            <button class="btn-primary" style="background:#10b981;" onclick="loginWithAuthCode()">✅ AUTH Code ထည့်သွင်း ဝင်ရောက်မည်</button>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN USER APP ==================== -->
+    <div id="app_shell" class="app-shell">
+        <div class="header">
+            <h1>📒 မဲစာရင်းမှတ်တမ်း</h1>
+            <div class="header-actions">
+                <button class="btn-export" id="btn_open_export" onclick="openExportModal()">📤 Admin ပို့ရန်</button>
+                <button class="btn-reset" onclick="clearAllData()">အသစ်စရန်</button>
+            </div>
+        </div>
+
+        <div class="user-bar">
+            <div>
+                <span>👤 <strong id="active_user_badge">USER01</strong> (<span id="active_username_label">-</span>)</span>
+                <span id="active_perm_pill" class="perm-pill perm-active">ခွင့်ပြု</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+                <button onclick="openControlModal()" style="background:white; border:1px solid #93c5fd; color:var(--primary); padding:4px 8px; border-radius:6px; font-size:11px; font-weight:600; cursor:pointer;">
+                    🔑 Permission Code
+                </button>
+                <button onclick="logoutUser()" style="background:#fee2e2; border:1px solid #fecaca; color:#dc2626; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:600; cursor:pointer;">
+                    ထွက်ရန်
+                </button>
+            </div>
+        </div>
+
+        <div id="blocked_banner" class="blocked-banner">
+            ⛔ Admin မှ သင့်အကောင့် Permission ကို ပိတ်ထားပါသည်။ စာရင်းသွင်းခွင့် / ပို့ခွင့် ပိတ်ထားပါသည်။<br>
+            Admin ထံမှ ခွင့်ပြုချက် <b>AUTH-...</b> Code အသစ်တောင်းခံပြီး အပေါ်ရှိ <b>🔑 Permission Code</b> ခလုတ်မှ ထည့်သွင်း ပြန်လည်ထိန်းချုပ်နိုင်ပါသည်။
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('tab1', this)">၁။ စာရင်း<br>သွင်းရန်</button>
+            <button class="tab-btn" onclick="switchTab('tab2', this)">၂။ စုစုပေါင်း<br>စာရင်း</button>
+            <button class="tab-btn" onclick="switchTab('tab3', this)">၃။ မဲပေါက်<br>စာရင်း</button>
+            <button class="tab-btn" onclick="switchTab('tab4', this)">၄။ အကြွေး<br>စာရင်း</button>
+        </div>
+
+        <!-- ==================== TAB 1 ==================== -->
+        <div id="tab1" class="tab-content active">
+            <div class="card">
+                <div class="card-title">မဲစာရင်းအသစ်ထည့်ရန်</div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>ရက်စွဲ</label>
+                        <input type="date" id="t1_date">
+                    </div>
+                    <div class="form-group">
+                        <label>အမှတ်စဉ်</label>
+                        <input type="text" id="t1_serial" placeholder="001">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>အချိန်ပိုင်း</label>
+                        <div class="pill-group">
+                            <button type="button" id="btn_am" class="pill-btn active-session" onclick="setSession('AM')">နေ့လည်</button>
+                            <button type="button" id="btn_pm" class="pill-btn" onclick="setSession('PM')">ညနေ</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>ထိုးငွေအမျိုးအစား</label>
+                        <div class="pill-group">
+                            <button type="button" id="btn_cash" class="pill-btn active-cash" onclick="setPayType('CASH')">လက်ငင်း</button>
+                            <button type="button" id="btn_credit" class="pill-btn" onclick="setPayType('CREDIT')">အကြွေး</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>အမည်</label>
+                    <input type="text" id="t1_name" placeholder="ထိုးသူအမည် ရိုက်ထည့်ပါ">
+                </div>
+
+                <div class="form-group">
+                    <label>မဲနံပါတ်များနှင့် ထိုးငွေ</label>
+                    <textarea id="t1_numbers" rows="3" placeholder="ဥပမာ (နှုန်းတူ): 22, 23, 65&#10;ဥပမာ (နှုန်းမတူ): 22=500, 23-1000, 65.300, 24R250" oninput="calculateLiveT1()"></textarea>
+                    <div class="hint">
+                        • နှုန်းမတူပါက <b>=</b> သို့မဟုတ် <b>-</b> သို့မဟုတ် <b>.</b> ခံ၍ ရိုက်ပါ (ဥပမာ- <code>22=500, 23-1000, 65.300</code>)<br>
+                        • အပြန် (R) ပါလျှင် <b>24R250</b> ဟု ရိုက်နိုင်သည် (<code>24</code> နှင့် <code>42</code> ၂ ကွက်စာ အလိုအလျောက် တွက်ပေးသည်)။
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>မဲကြေးနှုန်း (နှုန်းမတူသည့် ဂဏန်းများအတွက် Default နှုန်း)</label>
+                    <input type="number" id="t1_rate" placeholder="ဥပမာ - 500" oninput="calculateLiveT1()">
+                </div>
+
+                <div class="live-calc">
+                    <span>စုစုပေါင်း (<b id="preview_count">0</b> ကွက်)</span>
+                    <strong><span id="preview_total">0</span> ကျပ်</strong>
+                </div>
+
+                <button class="btn-primary" id="btn_add_entry" onclick="addEntryT1()">စာရင်းသွင်းမည်</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><span>သွင်းပြီးသားစာရင်းများ</span></div>
+                <div class="hint" style="margin-bottom: 8px;">💡 ထိုးထားသည့် မဲနံပါတ်များကို ကြည့်ရန် <b>အမှတ်စဉ်</b> (ဥပမာ- 001) ကို နှိပ်ပါ။</div>
+                <div class="form-group" style="margin-bottom: 10px;">
+                    <input type="text" id="t1_search" placeholder="🔍 အမည် (သို့မဟုတ် အမှတ်စဉ်) ဖြင့် ရှာရန်..." oninput="renderTab1()">
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>စဉ် / ပိုင်း</th>
+                                <th>အမည်</th>
+                                <th class="text-right">ကွက်</th>
+                                <th class="text-right">စုစုပေါင်း</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="t1_list"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 2 ==================== -->
+        <div id="tab2" class="tab-content">
+            <div class="card">
+                <div class="card-title"><span>တစ်ဦးချင်း / အမှတ်စဉ်အလိုက် စုစုပေါင်း</span></div>
+                <div class="hint" style="margin-bottom: 10px;">💡 ထိုးထားတဲ့ ဂဏန်းတွေကို ကြည့်ရန် <b>အမှတ်စဉ်</b> (ဥပမာ- 001) ကို နှိပ်ပါ။</div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>အမှတ်စဉ်</th>
+                                <th>အမည်</th>
+                                <th class="text-center">အရေအတွက်</th>
+                                <th class="text-right">စုစုပေါင်းငွေ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="t2_list"></tbody>
+                    </table>
+                </div>
+
+                <div id="t2_detail_box" class="detail-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                        <strong id="t2_detail_title" style="color:var(--primary);"></strong>
+                        <button onclick="closeDetailBox()" style="border:none; background:#e2e8f0; padding:2px 8px; border-radius:4px; font-size:11px; cursor:pointer;">ပိတ်ရန် ✕</button>
+                    </div>
+                    <div id="t2_detail_numbers"></div>
+                </div>
+            </div>
+
+            <div class="summary-box">
+                <div class="summary-row">
+                    <span class="summary-label">တစ်ရက်ရောင်းရငွေ (Total)</span>
+                    <span class="summary-value"><span id="t2_grand_total">0</span> ကျပ်</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">ကော်မရှင် (၁၀% Commission)</span>
+                    <span class="summary-value" style="color: #fde047;"><span id="t2_commission">0</span> ကျပ်</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 3 ==================== -->
+        <div id="tab3" class="tab-content">
+            <div class="card">
+                <div class="card-title">ထွက်ဂဏန်းနှင့် မဲပေါက်သူ စစ်ဆေးရန်</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>နေ့လည် ၁၂:၃၀ ဂဏန်း</label>
+                        <input type="text" id="draw_1230" placeholder="ဥပမာ - 22" oninput="checkDrawResults()">
+                    </div>
+                    <div class="form-group">
+                        <label>ညနေ ၄:၃၀ ဂဏန်း</label>
+                        <input type="text" id="draw_1630" placeholder="ဥပမာ - 89" oninput="checkDrawResults()">
+                    </div>
+                </div>
+                <div id="draw_matches_area"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">မဲပေါက်သူ မှတ်တမ်းတင်ရန်</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>အမှတ်စဉ်</label>
+                        <input type="text" id="t3_serial" placeholder="001" oninput="autoFillWinnerFromSerial()">
+                    </div>
+                    <div class="form-group">
+                        <label>မဲပေါက်သူအမည်</label>
+                        <input type="text" id="t3_name" placeholder="အမည်">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>မဲပေါက်သည့်နှုန်း (ထိုးကြေး)</label>
+                        <input type="number" id="t3_rate" placeholder="500" oninput="calculateLiveT3()">
+                    </div>
+                    <div class="form-group">
+                        <label>အဆ (ဥပမာ - 80 ဆ)</label>
+                        <input type="number" id="t3_multiplier" value="80" oninput="calculateLiveT3()">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>ဆုကြေးငွေ (Auto တွက်ပေးသည်)</label>
+                    <input type="number" id="t3_prize" placeholder="0" style="font-weight: bold; color: var(--success);">
+                </div>
+
+                <button class="btn-primary" style="background-color: var(--success);" onclick="addWinnerT3()">မဲပေါက်စာရင်းသွင်းမည်</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">မဲပေါက်သူများ စာရင်း</div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>အမှတ်စဉ်</th>
+                                <th>မဲပေါက်သူအမည်</th>
+                                <th class="text-right">ပေါက်နှုန်း</th>
+                                <th class="text-right">ဆုကြေးငွေ</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="t3_list"></tbody>
+                    </table>
+                </div>
+                <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-weight: bold;">
+                    <span>စုစုပေါင်း လျော်ကြေးငွေ:</span>
+                    <span style="color: var(--danger);"><span id="t3_total_prize">0</span> ကျပ်</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 4 ==================== -->
+        <div id="tab4" class="tab-content">
+            <div class="card">
+                <div class="card-title"><span>အကြွေးစာရင်းနှင့် ပြန်ဆပ်မှု</span></div>
+                <div class="form-group" style="margin-bottom: 10px;">
+                    <input type="text" id="t4_search" placeholder="🔍 အမည် (သို့မဟုတ် အမှတ်စဉ်) ဖြင့် အကြွေးရှာရန်..." oninput="renderTab4()">
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>စဉ် / အမည်</th>
+                                <th class="text-right">အကြွေးစုစုပေါင်း</th>
+                                <th class="text-right">ဆပ်ပြီး</th>
+                                <th class="text-right">လက်ကျန်</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="t4_list"></tbody>
+                    </table>
+                </div>
+
+                <div id="t4_pay_panel" class="pay-panel">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                        <strong id="t4_pay_title" style="color:#92400e;"></strong>
+                        <button onclick="closePayPanel()" style="border:none; background:#fde68a; padding:2px 8px; border-radius:4px; font-size:11px; cursor:pointer;">ပိတ်ရန် ✕</button>
+                    </div>
+                    <div class="hint" id="t4_pay_balance_hint" style="margin-bottom:8px; color:#78350f; font-weight:600;"></div>
+                    <div style="display:flex; gap:8px;">
+                        <input type="number" id="t4_pay_amount" placeholder="ဆပ်မည့်ငွေပမာဏ" style="background:white;">
+                        <button class="btn-pay" onclick="submitRepayment()" style="padding:0 14px; font-size:13px; white-space:nowrap;">ဆပ်မည်</button>
+                    </div>
+                </div>
+
+                <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-weight: bold;">
+                    <span>စုစုပေါင်း လက်ကျန်အကြွေး:</span>
+                    <span style="color: var(--danger);"><span id="t4_total_remaining">0</span> ကျပ်</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">အကြွေးပြန်ဆပ် မှတ်တမ်းများ</div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ရက်စွဲ</th>
+                                <th>စဉ် / အမည်</th>
+                                <th class="text-right">ဆပ်ငွေ</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="t4_history_list"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== EXPORT MODAL ==================== -->
+    <div id="export_modal" class="modal-backdrop">
+        <div class="modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <strong style="color:var(--primary); font-size:15px;">📤 Admin App သို့ ပို့ရန် Sync Code</strong>
+                <button onclick="closeExportModal()" style="border:none; background:#e2e8f0; padding:4px 9px; border-radius:6px; cursor:pointer;">✕</button>
+            </div>
+            <div class="hint" style="margin-bottom:10px;">
+                အောက်ပါ Code ကို <b>Copy ကူးယူ</b> ပြီး Admin App (ဒုတိယ App) ထဲသို့ ပေးပို့ထည့်သွင်းပါ။
+            </div>
+            <textarea id="export_code_box" rows="5" readonly style="font-size:11px; font-family:monospace; background:#f8fafc;"></textarea>
+            <div style="display:flex; gap:8px; margin-top:12px;">
+                <button class="btn-primary" style="background:#10b981;" onclick="copyExportCode()">📋 Code ကို Copy ကူးမည်</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PERMISSION CODE MODAL ==================== -->
+    <div id="control_modal" class="modal-backdrop">
+        <div class="modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <strong style="color:var(--primary); font-size:15px;">🔑 Admin Permission / AUTH Code ထည့်ရန်</strong>
+                <button onclick="closeControlModal()" style="border:none; background:#e2e8f0; padding:4px 9px; border-radius:6px; cursor:pointer;">✕</button>
+            </div>
+            <div class="hint" style="margin-bottom:10px;">
+                Admin မှ ထုတ်ပေးသော <code>AUTH-...</code> Code (ပိတ်သိမ်းခြင်း / ပြန်လည်ခွင့်ပြုခြင်း / Credential ပြောင်းလဲခြင်း) ကို ဤနေရာတွင် ထည့်သွင်းပါ။
+            </div>
+            <textarea id="control_code_input" rows="3" placeholder="AUTH-... Code ကို Paste လုပ်ပါ..." style="font-size:12px; font-family:monospace;"></textarea>
+            <button class="btn-primary" style="margin-top:10px;" onclick="applyControlCode()">အတည်ပြု ထိန်းချုပ်မည်</button>
+        </div>
+    </div>
+
+    <script>
+        let entries = JSON.parse(localStorage.getItem('lottery_entries_v3')) || [];
+        let winners = JSON.parse(localStorage.getItem('lottery_winners_v3')) || [];
+        let repayments = JSON.parse(localStorage.getItem('lottery_repayments_v3')) || [];
+        let draws = JSON.parse(localStorage.getItem('lottery_draws_v3')) || { d1230: '', d1630: '' };
+
+        // Stored accounts registered via Admin AUTH-... codes: { USER01: { userId, username, password, status } }
+        let issuedAccounts = JSON.parse(localStorage.getItem('lottery_issued_accounts_v1')) || {};
+        let sessionAuth = JSON.parse(localStorage.getItem('lottery_session_auth_v1')) || null;
+
+        let currentSession = 'AM';
+        let currentPayType = 'CASH';
+        let activeCreditKey = null;
+        let expandedEntryIds = {};
+
+        window.onload = function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('t1_date').value = today;
+            document.getElementById('draw_1230').value = draws.d1230 || '';
+            document.getElementById('draw_1630').value = draws.d1630 || '';
+            autoGenerateSerial();
+            checkSessionAuth();
+        };
+
+        function encodeBase64Unicode(str) {
+            return btoa(unescape(encodeURIComponent(str)));
+        }
+
+        function decodeBase64Unicode(str) {
+            return decodeURIComponent(escape(atob(str)));
+        }
+
+        function showLoginAlert(msg) {
+            const box = document.getElementById('login_alert_box');
+            box.innerText = msg;
+            box.style.display = 'block';
+        }
+
+        function hideLoginAlert() {
+            const box = document.getElementById('login_alert_box');
+            box.innerText = '';
+            box.style.display = 'none';
+        }
+
+        function checkSessionAuth() {
+            const loginScreen = document.getElementById('login_screen');
+            const appShell = document.getElementById('app_shell');
+
+            if (!sessionAuth || !sessionAuth.userId) {
+                loginScreen.style.display = 'flex';
+                appShell.style.display = 'none';
+                return;
+            }
+
+            const acc = issuedAccounts[sessionAuth.userId];
+            if (acc) {
+                sessionAuth.username = acc.username;
+                sessionAuth.status = acc.status;
+                localStorage.setItem('lottery_session_auth_v1', JSON.stringify(sessionAuth));
+            }
+
+            loginScreen.style.display = 'none';
+            appShell.style.display = 'block';
+
+            document.getElementById('active_user_badge').innerText = sessionAuth.userId;
+            document.getElementById('active_username_label').innerText = sessionAuth.username || '-';
+
+            applyPermissionState();
+            renderAll();
+        }
+
+        function applyPermissionState() {
+            const isBlocked = (sessionAuth?.status === 'BLOCKED');
+            const banner = document.getElementById('blocked_banner');
+            const addBtn = document.getElementById('btn_add_entry');
+            const exportBtn = document.getElementById('btn_open_export');
+            const pill = document.getElementById('active_perm_pill');
+
+            if (isBlocked) {
+                banner.style.display = 'block';
+                addBtn.disabled = true;
+                addBtn.style.opacity = '0.5';
+                exportBtn.disabled = true;
+                exportBtn.style.opacity = '0.5';
+                pill.className = 'perm-pill perm-blocked';
+                pill.innerText = 'ပိတ်ထား';
+            } else {
+                banner.style.display = 'none';
+                addBtn.disabled = false;
+                addBtn.style.opacity = '1';
+                exportBtn.disabled = false;
+                exportBtn.style.opacity = '1';
+                pill.className = 'perm-pill perm-active';
+                pill.innerText = 'ခွင့်ပြု';
+            }
+        }
+
+        function loginWithCredentials() {
+            hideLoginAlert();
+            const u = document.getElementById('login_username').value.trim();
+            const p = document.getElementById('login_password').value.trim();
+
+            if (!u || !p) {
+                showLoginAlert("Username နှင့် Password ရိုက်ထည့်ပါ။");
+                return;
+            }
+
+            const matched = Object.values(issuedAccounts).find(
+                acc => acc.username === u && acc.password === p
+            );
+
+            if (!matched) {
+                showLoginAlert("Username သို့မဟုတ် Password မှားယွင်းနေပါသည်။ ပထမဆုံးအကြိမ် ဝင်ရောက်ခြင်းဖြစ်ပါက Admin ထုတ်ပေးသော AUTH-... Code ကို ထည့်သွင်းပါ။");
+                return;
+            }
+
+            if (matched.status === 'BLOCKED') {
+                showLoginAlert(`⛔ ${matched.userId} (${matched.username}) ၏ Permission ကို Admin မှ ပိတ်ထားပါသည်။`);
+                return;
+            }
+
+            sessionAuth = {
+                userId: matched.userId,
+                username: matched.username,
+                status: matched.status
+            };
+            localStorage.setItem('lottery_session_auth_v1', JSON.stringify(sessionAuth));
+            checkSessionAuth();
+        }
+
+        function parseAndSaveAuthCode(raw) {
+            if (!raw.startsWith('AUTH-')) {
+                return { ok: false, error: "AUTH- ဖြင့် စသော Admin Code ထည့်သွင်းပါ။" };
+            }
+            try {
+                const payload = JSON.parse(decodeBase64Unicode(raw.slice(5)));
+                if (!payload.userId || !payload.username || !payload.password) {
+                    return { ok: false, error: "AUTH Code အချက်အလက် မပြည့်စုံပါ။" };
+                }
+
+                issuedAccounts[payload.userId] = {
+                    userId: payload.userId,
+                    username: payload.username,
+                    password: payload.password,
+                    status: payload.status || 'ACTIVE'
+                };
+                localStorage.setItem('lottery_issued_accounts_v1', JSON.stringify(issuedAccounts));
+
+                return { ok: true, payload };
+            } catch (e) {
+                return { ok: false, error: "AUTH Code ဖတ်မရပါ။ အပြည့်အစုံ Copy ကူးထည့်ပါ။" };
+            }
+        }
+
+        function loginWithAuthCode() {
+            hideLoginAlert();
+            const raw = document.getElementById('login_auth_code').value.trim();
+            const res = parseAndSaveAuthCode(raw);
+            if (!res.ok) {
+                showLoginAlert(res.error);
+                return;
+            }
+
+            const { payload } = res;
+            if (payload.status === 'BLOCKED') {
+                showLoginAlert(`⛔ ${payload.userId} (${payload.username}) ကို Admin မှ Permission ပိတ်ထားပါသည်။`);
+                return;
+            }
+
+            sessionAuth = {
+                userId: payload.userId,
+                username: payload.username,
+                status: payload.status || 'ACTIVE'
+            };
+            localStorage.setItem('lottery_session_auth_v1', JSON.stringify(sessionAuth));
+            document.getElementById('login_auth_code').value = '';
+            checkSessionAuth();
+        }
+
+        function logoutUser() {
+            if (confirm("အကောင့်မှ ထွက်မှာ သေချာပါသလား?")) {
+                sessionAuth = null;
+                localStorage.removeItem('lottery_session_auth_v1');
+                hideLoginAlert();
+                checkSessionAuth();
+            }
+        }
+
+        function switchTab(tabId, btnElement) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btnElement.classList.add('active');
+            renderAll();
+        }
+
+        function setSession(sess) {
+            currentSession = sess;
+            document.getElementById('btn_am').className = 'pill-btn' + (sess === 'AM' ? ' active-session' : '');
+            document.getElementById('btn_pm').className = 'pill-btn' + (sess === 'PM' ? ' active-session' : '');
+        }
+
+        function setPayType(type) {
+            currentPayType = type;
+            document.getElementById('btn_cash').className = 'pill-btn' + (type === 'CASH' ? ' active-cash' : '');
+            document.getElementById('btn_credit').className = 'pill-btn' + (type === 'CREDIT' ? ' active-credit' : '');
+        }
+
+        function formatNum(num) {
+            return Number(num || 0).toLocaleString('en-US');
+        }
+
+        function autoGenerateSerial() {
+            const nextNum = entries.length + 1;
+            document.getElementById('t1_serial').value = String(nextNum).padStart(3, '0');
+        }
+
+        function reverseDigits(numStr) {
+            return numStr.split('').reverse().join('');
+        }
+
+        function parseNumbersWithRates(str, defaultRate) {
+            if (!str || !str.trim()) return [];
+            const tokens = str.split(/[\s,]+/).filter(t => t.trim() !== '');
+            const items = [];
+
+            tokens.forEach(token => {
+                const rMatch = token.match(/^(\d+)[rR](?:[=:\-.]?(\d+(?:\.\d+)?))?$/);
+                if (rMatch) {
+                    const baseNum = rMatch[1].trim();
+                    const revNum = reverseDigits(baseNum);
+                    const amt = rMatch[2] !== undefined ? (parseFloat(rMatch[2]) || 0) : defaultRate;
+                    items.push({ num: baseNum, amount: amt });
+                    if (revNum !== baseNum) {
+                        items.push({ num: revNum, amount: amt });
+                    }
+                    return;
+                }
+
+                const sepMatch = token.match(/^([^=:\-.]+)[=:\-.](\d+(?:\.\d+)?)$/);
+                if (sepMatch) {
+                    items.push({ num: sepMatch[1].trim(), amount: parseFloat(sepMatch[2]) || 0 });
+                    return;
+                }
+
+                items.push({ num: token.trim(), amount: defaultRate });
+            });
+
+            return items;
+        }
+
+        // ==================== TAB 1 ====================
+        function calculateLiveT1() {
+            const numStr = document.getElementById('t1_numbers').value;
+            const defaultRate = parseFloat(document.getElementById('t1_rate').value) || 0;
+            const items = parseNumbersWithRates(numStr, defaultRate);
+            const count = items.length;
+            const total = items.reduce((sum, it) => sum + it.amount, 0);
+
+            document.getElementById('preview_count').innerText = count;
+            document.getElementById('preview_total').innerText = formatNum(total);
+        }
+
+        function addEntryT1() {
+            if (sessionAuth?.status === 'BLOCKED') {
+                alert("⛔ Admin မှ သင့်အကောင့် Permission ကို ပိတ်ထားပါသည်။ စာရင်းသွင်းခွင့် မရှိပါ။");
+                return;
+            }
+            const date = document.getElementById('t1_date').value;
+            const serial = document.getElementById('t1_serial').value.trim();
+            const name = document.getElementById('t1_name').value.trim();
+            const numStr = document.getElementById('t1_numbers').value;
+            const defaultRate = parseFloat(document.getElementById('t1_rate').value) || 0;
+
+            const items = parseNumbersWithRates(numStr, defaultRate);
+            const total = items.reduce((sum, it) => sum + it.amount, 0);
+
+            if (!serial || !name || items.length === 0 || total <= 0) {
+                alert("ကျေးဇူးပြု၍ အမှတ်စဉ်၊ အမည်၊ မဲနံပါတ် နှင့် ထိုးငွေ ပြည့်စုံစွာ ဖြည့်ပါ။");
+                return;
+            }
+
+            entries.unshift({
+                id: Date.now(),
+                userId: sessionAuth.userId,
+                date,
+                serial,
+                name,
+                session: currentSession,
+                payType: currentPayType,
+                items,
+                count: items.length,
+                total
+            });
+
+            saveData();
+            document.getElementById('t1_name').value = '';
+            document.getElementById('t1_numbers').value = '';
+            document.getElementById('preview_count').innerText = '0';
+            document.getElementById('preview_total').innerText = '0';
+            autoGenerateSerial();
+            renderAll();
+        }
+
+        function toggleEntryNumbersT1(id) {
+            expandedEntryIds[id] = !expandedEntryIds[id];
+            renderTab1();
+        }
+
+        function deleteEntryT1(id) {
+            if (confirm("ဤစာရင်းကို ဖျက်မှာ သေချာပါသလား?")) {
+                entries = entries.filter(item => item.id !== id);
+                delete expandedEntryIds[id];
+                saveData();
+                renderAll();
+            }
+        }
+
+        function renderTab1() {
+            const tbody = document.getElementById('t1_list');
+            const query = (document.getElementById('t1_search')?.value || '').trim().toLowerCase();
+            const filtered = entries.filter(item =>
+                item.name.toLowerCase().includes(query) ||
+                item.serial.toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">စာရင်းမရှိသေးပါ</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(item => {
+                const sessTag = item.session === 'PM'
+                    ? '<span class="tag-pm">ညနေ</span>'
+                    : '<span class="tag-am">နေ့လည်</span>';
+                const payTag = item.payType === 'CREDIT'
+                    ? '<span class="tag-credit">အကြွေး</span>'
+                    : '<span class="tag-cash">လက်ငင်း</span>';
+
+                const isExpanded = !!expandedEntryIds[item.id];
+                const displayNums = item.items.map(it => `${it.num} (${formatNum(it.amount)})`).join(', ');
+
+                return `
+                    <tr>
+                        <td>
+                            <span class="badge badge-click" onclick="toggleEntryNumbersT1(${item.id})">${item.serial} ${isExpanded ? '▲' : '▼'}</span><br>
+                            ${sessTag}<br>
+                            <small style="color:var(--muted); font-size:10px;">${item.date}</small>
+                        </td>
+                        <td>
+                            <strong>${item.name}</strong> ${payTag}
+                            ${isExpanded
+                                ? `<div class="t1-nums-drawer">${displayNums}</div>`
+                                : `<div style="font-size:11px; color:var(--muted); margin-top:3px;" onclick="toggleEntryNumbersT1(${item.id})">နံပါတ်ကြည့်ရန် ${item.serial} ကိုနှိပ်ပါ</div>`
+                            }
+                        </td>
+                        <td class="text-right">${item.count}</td>
+                        <td class="text-right"><strong>${formatNum(item.total)}</strong></td>
+                        <td class="text-right">
+                            <button class="btn-del" onclick="deleteEntryT1(${item.id})">ဖျက်</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ==================== TAB 2 ====================
+        function renderTab2() {
+            const tbody = document.getElementById('t2_list');
+            if (entries.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-state">စာရင်းမရှိသေးပါ</td></tr>';
+                document.getElementById('t2_grand_total').innerText = '0';
+                document.getElementById('t2_commission').innerText = '0';
+                return;
+            }
+
+            const grouped = {};
+            let grandTotal = 0;
+
+            entries.forEach(item => {
+                grandTotal += item.total;
+                const key = item.serial + '___' + item.name;
+                if (!grouped[key]) {
+                    grouped[key] = { serial: item.serial, name: item.name, count: 0, total: 0, items: [] };
+                }
+                grouped[key].count += item.count;
+                grouped[key].total += item.total;
+                item.items.forEach(it => grouped[key].items.push({ ...it, session: item.session }));
+            });
+
+            const sortedList = Object.values(grouped).sort((a, b) =>
+                a.serial.localeCompare(b.serial, undefined, { numeric: true })
+            );
+            window._t2GroupedList = sortedList;
+
+            tbody.innerHTML = sortedList.map((item, idx) => `
+                <tr>
+                    <td><span class="badge badge-click" onclick="showSerialDetail(${idx})">${item.serial}</span></td>
+                    <td><strong>${item.name}</strong></td>
+                    <td class="text-center">${item.count} ကွက်</td>
+                    <td class="text-right"><strong>${formatNum(item.total)}</strong></td>
+                </tr>
+            `).join('');
+
+            document.getElementById('t2_grand_total').innerText = formatNum(grandTotal);
+            document.getElementById('t2_commission').innerText = formatNum(grandTotal * 0.10);
+        }
+
+        function showSerialDetail(index) {
+            const person = window._t2GroupedList?.[index];
+            if (!person) return;
+            const box = document.getElementById('t2_detail_box');
+            document.getElementById('t2_detail_title').innerText = `အမှတ်စဉ် ${person.serial} — ${person.name} (${formatNum(person.total)} ကျပ်)`;
+            document.getElementById('t2_detail_numbers').innerHTML = person.items
+                .map(it => `<span class="num-chip"><b>${it.num}</b> (${it.session === 'PM' ? 'ညနေ' : 'နေ့လည်'}) : ${formatNum(it.amount)}</span>`)
+                .join('');
+            box.style.display = 'block';
+            box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function closeDetailBox() {
+            document.getElementById('t2_detail_box').style.display = 'none';
+        }
+
+        // ==================== TAB 3 ====================
+        function checkDrawResults() {
+            const d1230 = document.getElementById('draw_1230').value.trim();
+            const d1630 = document.getElementById('draw_1630').value.trim();
+            draws = { d1230, d1630 };
+            saveData();
+
+            const area = document.getElementById('draw_matches_area');
+            const sessions = [
+                { label: 'နေ့လည် ၁၂:၃၀ ထွက်ဂဏန်း', num: d1230, targetSession: 'AM' },
+                { label: 'ညနေ ၄:၃၀ ထွက်ဂဏန်း', num: d1630, targetSession: 'PM' }
+            ];
+
+            let html = '';
+            sessions.forEach(s => {
+                if (!s.num) return;
+                const matches = [];
+                entries.forEach(entry => {
+                    if ((entry.session || 'AM') !== s.targetSession) return;
+                    entry.items.forEach(it => {
+                        if (it.num === s.num) {
+                            matches.push({ serial: entry.serial, name: entry.name, num: it.num, amount: it.amount });
+                        }
+                    });
+                });
+
+                html += `<div class="winner-match-card">`;
+                html += `<div style="font-weight:700; color:#065f46; margin-bottom:6px;">${s.label}: <span style="font-size:16px;">${s.num}</span></div>`;
+                if (matches.length === 0) {
+                    html += `<div style="font-size:12px; color:#64748b;">ဤအချိန်ပိုင်းတွင် ဤဂဏန်း ထိုးထားသူ မရှိပါ။</div>`;
+                } else {
+                    matches.forEach(m => {
+                        html += `
+                            <div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-top:1px dashed #a7f3d0; font-size:13px;">
+                                <div>
+                                    <span class="badge">${m.serial}</span>
+                                    <strong>${m.name}</strong>
+                                    <small style="color:#047857;">(ထိုးကြေး: ${formatNum(m.amount)})</small>
+                                </div>
+                                <button onclick="fillWinnerForm('${m.serial}', '${m.name.replace(/'/g, "\\'")}', ${m.amount})"
+                                    style="background:#10b981; color:white; border:none; padding:4px 8px; border-radius:5px; font-size:11px; cursor:pointer;">
+                                    ထည့်မည်
+                                </button>
+                            </div>
+                        `;
+                    });
+                }
+                html += `</div>`;
+            });
+            area.innerHTML = html;
+        }
+
+        function fillWinnerForm(serial, name, amount) {
+            document.getElementById('t3_serial').value = serial;
+            document.getElementById('t3_name').value = name;
+            document.getElementById('t3_rate').value = amount;
+            calculateLiveT3();
+            document.getElementById('t3_serial').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function autoFillWinnerFromSerial() {
+            const serial = document.getElementById('t3_serial').value.trim();
+            const found = entries.find(e => e.serial === serial);
+            if (found) document.getElementById('t3_name').value = found.name;
+        }
+
+        function calculateLiveT3() {
+            const rate = parseFloat(document.getElementById('t3_rate').value) || 0;
+            const mult = parseFloat(document.getElementById('t3_multiplier').value) || 0;
+            document.getElementById('t3_prize').value = rate * mult;
+        }
+
+        function addWinnerT3() {
+            if (sessionAuth?.status === 'BLOCKED') {
+                alert("⛔ Admin မှ သင့်အကောင့် Permission ကို ပိတ်ထားပါသည်။");
+                return;
+            }
+            const serial = document.getElementById('t3_serial').value.trim();
+            const name = document.getElementById('t3_name').value.trim();
+            const rate = parseFloat(document.getElementById('t3_rate').value) || 0;
+            const prize = parseFloat(document.getElementById('t3_prize').value) || 0;
+
+            if (!serial || !name || rate <= 0 || prize <= 0) {
+                alert("အချက်အလက်များ ပြည့်စုံစွာ ဖြည့်သွင်းပါ။");
+                return;
+            }
+
+            winners.unshift({ id: Date.now(), userId: sessionAuth.userId, serial, name, rate, prize });
+            saveData();
+
+            document.getElementById('t3_serial').value = '';
+            document.getElementById('t3_name').value = '';
+            document.getElementById('t3_rate').value = '';
+            document.getElementById('t3_prize').value = '';
+            renderAll();
+        }
+
+        function deleteWinnerT3(id) {
+            if (confirm("ဖျက်မှာ သေချာပါသလား?")) {
+                winners = winners.filter(item => item.id !== id);
+                saveData();
+                renderAll();
+            }
+        }
+
+        function renderTab3() {
+            checkDrawResults();
+            const tbody = document.getElementById('t3_list');
+            let totalPrize = 0;
+
+            if (winners.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">မဲပေါက်သူစာရင်း မရှိသေးပါ</td></tr>';
+                document.getElementById('t3_total_prize').innerText = '0';
+                return;
+            }
+
+            tbody.innerHTML = winners.map(w => {
+                totalPrize += w.prize;
+                return `
+                    <tr>
+                        <td><span class="badge">${w.serial}</span></td>
+                        <td><strong>${w.name}</strong></td>
+                        <td class="text-right">${formatNum(w.rate)}</td>
+                        <td class="text-right" style="color:var(--success); font-weight:bold;">${formatNum(w.prize)}</td>
+                        <td class="text-right"><button class="btn-del" onclick="deleteWinnerT3(${w.id})">ဖျက်</button></td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('t3_total_prize').innerText = formatNum(totalPrize);
+        }
+
+        // ==================== TAB 4 ====================
+        function getCreditSummary() {
+            const map = {};
+            entries.forEach(item => {
+                if (item.payType !== 'CREDIT') return;
+                const key = item.serial + '___' + item.name;
+                if (!map[key]) map[key] = { key, serial: item.serial, name: item.name, creditTotal: 0, paidTotal: 0, remaining: 0 };
+                map[key].creditTotal += item.total;
+            });
+
+            repayments.forEach(rep => {
+                const key = rep.serial + '___' + rep.name;
+                if (!map[key]) map[key] = { key, serial: rep.serial, name: rep.name, creditTotal: 0, paidTotal: 0, remaining: 0 };
+                map[key].paidTotal += rep.amount;
+            });
+
+            Object.values(map).forEach(p => { p.remaining = Math.max(0, p.creditTotal - p.paidTotal); });
+            return Object.values(map).sort((a, b) => a.serial.localeCompare(b.serial, undefined, { numeric: true }));
+        }
+
+        function renderTab4() {
+            const tbody = document.getElementById('t4_list');
+            const query = (document.getElementById('t4_search')?.value || '').trim().toLowerCase();
+            const allCredits = getCreditSummary();
+            const list = allCredits.filter(p => p.name.toLowerCase().includes(query) || p.serial.toLowerCase().includes(query));
+
+            const totalRemaining = allCredits.reduce((s, p) => s + p.remaining, 0);
+            document.getElementById('t4_total_remaining').innerText = formatNum(totalRemaining);
+
+            if (list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">အကြွေးစာရင်း မရှိသေးပါ</td></tr>';
+            } else {
+                tbody.innerHTML = list.map(p => `
+                    <tr>
+                        <td><span class="badge">${p.serial}</span><br><strong>${p.name}</strong></td>
+                        <td class="text-right">${formatNum(p.creditTotal)}</td>
+                        <td class="text-right" style="color:var(--success);">${formatNum(p.paidTotal)}</td>
+                        <td class="text-right" style="color:${p.remaining > 0 ? 'var(--danger)' : 'var(--muted)'}; font-weight:bold;">${formatNum(p.remaining)}</td>
+                        <td class="text-right">
+                            ${p.remaining > 0
+                                ? `<button class="btn-pay" onclick="openPayPanel('${p.key}')">ဆပ်မည်</button>`
+                                : `<small style="color:var(--success); font-weight:600;">ရှင်းပြီး</small>`}
+                        </td>
+                    </tr>
+                `).join('');
+            }
+            renderRepaymentHistory();
+        }
+
+        function openPayPanel(key) {
+            const person = getCreditSummary().find(p => p.key === key);
+            if (!person) return;
+            activeCreditKey = key;
+            document.getElementById('t4_pay_title').innerText = `အကြွေးဆပ်ရန် — ${person.serial} (${person.name})`;
+            document.getElementById('t4_pay_balance_hint').innerText = `လက်ကျန်အကြွေး: ${formatNum(person.remaining)} ကျပ်`;
+            document.getElementById('t4_pay_amount').value = person.remaining;
+            document.getElementById('t4_pay_panel').style.display = 'block';
+            document.getElementById('t4_pay_amount').focus();
+        }
+
+        function closePayPanel() {
+            activeCreditKey = null;
+            document.getElementById('t4_pay_panel').style.display = 'none';
+            document.getElementById('t4_pay_amount').value = '';
+        }
+
+        function submitRepayment() {
+            if (sessionAuth?.status === 'BLOCKED') {
+                alert("⛔ Admin မှ သင့်အကောင့် Permission ကို ပိတ်ထားပါသည်။");
+                return;
+            }
+            if (!activeCreditKey) return;
+            const person = getCreditSummary().find(p => p.key === activeCreditKey);
+            if (!person) return;
+            const amt = parseFloat(document.getElementById('t4_pay_amount').value) || 0;
+            if (amt <= 0) { alert("ဆပ်မည့်ငွေပမာဏ မှန်ကန်စွာ ထည့်ပါ။"); return; }
+
+            const today = new Date().toISOString().split('T')[0];
+            repayments.unshift({
+                id: Date.now(),
+                userId: sessionAuth.userId,
+                date: today,
+                serial: person.serial,
+                name: person.name,
+                amount: amt
+            });
+            saveData();
+            closePayPanel();
+            renderAll();
+        }
+
+        function renderRepaymentHistory() {
+            const tbody = document.getElementById('t4_history_list');
+            if (repayments.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-state">ပြန်ဆပ်မှု မှတ်တမ်း မရှိသေးပါ</td></tr>';
+                return;
+            }
+            tbody.innerHTML = repayments.map(r => `
+                <tr>
+                    <td><small style="color:var(--muted);">${r.date}</small></td>
+                    <td><span class="badge">${r.serial}</span> <strong>${r.name}</strong></td>
+                    <td class="text-right" style="color:var(--success); font-weight:bold;">+${formatNum(r.amount)}</td>
+                    <td class="text-right"><button class="btn-del" onclick="deleteRepayment(${r.id})">ဖျက်</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteRepayment(id) {
+            if (confirm("ဤပြန်ဆပ်မှု မှတ်တမ်းကို ဖျက်မှာ သေချာပါသလား?")) {
+                repayments = repayments.filter(r => r.id !== id);
+                saveData();
+                renderAll();
+            }
+        }
+
+        // ==================== EXPORT & PERMISSION CONTROL ====================
+        function openExportModal() {
+            if (sessionAuth?.status === 'BLOCKED') {
+                alert("⛔ Admin မှ Permission ပိတ်ထားသဖြင့် Data ပို့ခွင့် မရှိပါ။");
+                return;
+            }
+            const payload = {
+                app: 'LOTTERY_SYNC_V1',
+                userId: sessionAuth?.userId || 'USER01',
+                exportedAt: new Date().toISOString(),
+                entries,
+                winners,
+                repayments,
+                draws
+            };
+            const code = 'LTRY-' + encodeBase64Unicode(JSON.stringify(payload));
+            document.getElementById('export_code_box').value = code;
+            document.getElementById('export_modal').style.display = 'flex';
+        }
+
+        function closeExportModal() {
+            document.getElementById('export_modal').style.display = 'none';
+        }
+
+        function copyExportCode() {
+            const box = document.getElementById('export_code_box');
+            box.select();
+            box.setSelectionRange(0, 99999);
+            navigator.clipboard?.writeText(box.value);
+            alert(`✅ ${sessionAuth?.userId || ''} ၏ Sync Code ကို Copy ကူးပြီးပါပြီ။ Admin App သို့ ပေးပို့နိုင်ပါပြီ။`);
+        }
+
+        function openControlModal() {
+            document.getElementById('control_code_input').value = '';
+            document.getElementById('control_modal').style.display = 'flex';
+        }
+
+        function closeControlModal() {
+            document.getElementById('control_modal').style.display = 'none';
+        }
+
+        function applyControlCode() {
+            const raw = document.getElementById('control_code_input').value.trim();
+            if (raw.startsWith('AUTH-')) {
+                const res = parseAndSaveAuthCode(raw);
+                if (!res.ok) {
+                    alert(res.error);
+                    return;
+                }
+                const { payload } = res;
+                if (sessionAuth && sessionAuth.userId === payload.userId) {
+                    sessionAuth.username = payload.username;
+                    sessionAuth.status = payload.status || 'ACTIVE';
+                    localStorage.setItem('lottery_session_auth_v1', JSON.stringify(sessionAuth));
+                }
+                applyPermissionState();
+                closeControlModal();
+                alert(
+                    payload.status === 'BLOCKED'
+                        ? `⛔ ${payload.userId} Permission ကို Admin မှ ပိတ်သိမ်းလိုက်ပါပြီ။`
+                        : `✅ ${payload.userId} Permission ကို Admin မှ ပြန်လည်ခွင့်ပြုလိုက်ပါပြီ။`
+                );
+                return;
+            }
+
+            alert("ကျေးဇူးပြု၍ Admin မှ ထုတ်ပေးသော AUTH-... Code ထည့်သွင်းပါ။");
+        }
+
+        function renderAll() {
+            renderTab1();
+            renderTab2();
+            renderTab3();
+            renderTab4();
+        }
+
+        function saveData() {
+            localStorage.setItem('lottery_entries_v3', JSON.stringify(entries));
+            localStorage.setItem('lottery_winners_v3', JSON.stringify(winners));
+            localStorage.setItem('lottery_repayments_v3', JSON.stringify(repayments));
+            localStorage.setItem('lottery_draws_v3', JSON.stringify(draws));
+        }
+
+        function clearAllData() {
+            if (confirm("စာရင်းအဟောင်းများ အားလုံးကို ဖျက်ပြီး နေ့သစ်စတင်မှာ သေချာပါသလား?")) {
+                entries = [];
+                winners = [];
+                repayments = [];
+                expandedEntryIds = {};
+                draws = { d1230: '', d1630: '' };
+                document.getElementById('draw_1230').value = '';
+                document.getElementById('draw_1630').value = '';
+                closeDetailBox();
+                closePayPanel();
+                saveData();
+                autoGenerateSerial();
+                renderAll();
+            }
+        }
+    </script>
+</body>
+</html>
